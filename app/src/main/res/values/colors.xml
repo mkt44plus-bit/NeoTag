@@ -13,4 +13,5 @@
     <color name="chipBg">#0F2230</color>
     <color name="navBg">#0A0E15</color>
     <color name="onPrimary">#001318</color>
+    <color name="ic_launcher_bg">#161A22</color>
 </resources>

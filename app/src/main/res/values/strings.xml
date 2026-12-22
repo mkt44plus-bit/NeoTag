@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">NeoTag NFC</string>
+    <string name="app_name">NFC</string>
     <string name="hce_desc">NeoTag mô phỏng thẻ</string>
     <string name="nav_scan">Quét</string>
     <string name="nav_saved">Đã lưu</string>
