@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">NeoTag NFC</string>
+    <string name="hce_desc">NeoTag mô phỏng thẻ</string>
+    <string name="nav_scan">Quét</string>
+    <string name="nav_saved">Đã lưu</string>
+    <string name="nav_emu">Mô phỏng</string>
+    <string name="nav_update">Cập nhật</string>
+    <string name="scan_hint">Đưa thẻ NFC vào mặt sau điện thoại…</string>
+    <string name="label_uid">UID</string>
+    <string name="label_log">LOG</string>
+    <string name="btn_read_dump">ĐỌC TOÀN BỘ THẺ</string>
+    <string name="btn_save">LƯU THẺ</string>
+    <string name="btn_emulate">MÔ PHỎNG HCE (THỬ NGHIỆM — CHỈ READER ISO)</string>
+    <string name="btn_write_clone">SAO CHÉP SANG THẺ KHÁC</string>
+    <string name="saved_empty">Chưa có thẻ nào.\nQuét thẻ ở tab QUÉT rồi bấm LƯU.</string>
+    <string name="emu_title">MÔ PHỎNG THẺ (HCE)</string>
+    <string name="btn_start_emu">BẬT MÔ PHỎNG</string>
+    <string name="btn_stop_emu">TẮT MÔ PHỎNG</string>
+    <string name="btn_set_pref">ĐẶT LÀ DỊCH VỤ ƯU TIÊN</string>
+    <string name="write_warning_title">⚠ GHI THẺ</string>
+</resources>

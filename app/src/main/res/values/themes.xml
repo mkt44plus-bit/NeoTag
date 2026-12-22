@@ -1,0 +1,34 @@
+<resources>
+    <style name="Theme.NeoTag" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/onPrimary</item>
+        <item name="colorSecondary">@color/green</item>
+        <item name="colorOnSecondary">@color/onPrimary</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:textColorPrimary">@color/textMain</item>
+        <item name="android:textColorSecondary">@color/textDim</item>
+        <item name="fontFamily">monospace</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="bottomNavigationStyle">@style/Widget.NeoTag.BottomNav</item>
+    </style>
+
+    <style name="Widget.NeoTag.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@color/navBg</item>
+        <item name="itemIconTint">@color/nav_item</item>
+        <item name="itemTextColor">@color/nav_item</item>
+        <item name="elevation">0dp</item>
+        <item name="labelVisibilityMode">labeled</item>
+    </style>
+
+    <style name="Text.NeoTag.Label" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textColor">@color/accentDim</item>
+        <item name="android:letterSpacing">0.2</item>
+    </style>
+
+    <style name="Text.NeoTag.Mono" parent="">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/textMain</item>
+    </style>
+</resources>

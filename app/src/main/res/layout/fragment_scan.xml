@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/nav_scan"
+            style="@style/Text.NeoTag.Label" />
+
+        <com.neotag.nfc.ui.RadarView
+            android:id="@+id/radar"
+            android:layout_width="250dp"
+            android:layout_height="250dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/scan_hint"
+            android:textSize="13sp"
+            android:textColor="@color/textDim"
+            android:layout_marginTop="4dp" />
+
+        <LinearLayout
+            android:id="@+id/panelResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:background="@drawable/panel_bg"
+            android:visibility="gone"
+            android:layout_marginTop="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipType"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/chip_bg"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:textColor="@color/accent"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/chipSize"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/chip_bg"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:textColor="@color/textDim"
+                    android:textSize="11sp"
+                    android:layout_marginStart="8dp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/label_uid"
+                style="@style/Text.NeoTag.Label"
+                android:layout_marginTop="12dp" />
+
+            <TextView
+                android:id="@+id/tvUid"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Text.NeoTag.Mono"
+                android:textColor="@color/accent"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="6dp">
+
+                <TextView
+                    android:id="@+id/tvAtqa"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.NeoTag.Mono"
+                    android:textColor="@color/textDim"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvSak"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.NeoTag.Mono"
+                    android:textColor="@color/textDim"
+                    android:textSize="12sp"
+                    android:layout_marginStart="16dp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvProfile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Text.NeoTag.Mono"
+                android:textColor="@color/textDim"
+                android:textSize="11sp"
+                android:lineSpacingExtra="3dp"
+                android:layout_marginTop="10dp"
+                android:background="@color/panelDeep"
+                android:padding="8dp"
+                android:visibility="gone" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:indicatorColor="@color/accent"
+                app:trackColor="#122029"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvProgress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Text.NeoTag.Mono"
+                android:textColor="@color/textDim"
+                android:textSize="11sp"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDump"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/btn_read_dump"
+                app:backgroundTint="@color/accent"
+                app:cornerRadius="10dp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSave"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/btn_save"
+                app:backgroundTint="@color/green"
+                app:cornerRadius="10dp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEmu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/btn_emulate"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                app:strokeColor="@color/accent"
+                app:cornerRadius="10dp"
+                android:textColor="@color/accent"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnWrite"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/btn_write_clone"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                app:strokeColor="@color/amber"
+                app:cornerRadius="10dp"
+                android:textColor="@color/amber"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnWipe"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="XÓA SẠCH THẺ (WIPE — TRẢ VỀ KEY MẶC ĐỊNH)"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            app:strokeColor="@color/red"
+            android:textColor="@color/red"
+            app:cornerRadius="10dp" />
+
+        <TextView
+            android:id="@+id/tvGuide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/panel_bg"
+            android:padding="10dp"
+            android:layout_marginTop="10dp"
+            android:text="💡 DÙNG THẬT 100%: bấm SAO CHÉP SANG THẺ KHÁC → ghi sang THẺ MA Gen1A/CUID (mua ~10-20k, tick Ghi cả UID). Reader thang máy/cửa chỉ check UID → thẻ ma nhận như thẻ gốc. Mô phỏng HCE chỉ với reader ISO (hiếm)."
+            android:textColor="@color/amber"
+            android:textSize="11sp"
+            android:lineSpacingExtra="3dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/label_log"
+            style="@style/Text.NeoTag.Label"
+            android:layout_marginTop="14dp" />
+
+        <ScrollView
+            android:id="@+id/scrollLog"
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:background="@color/panelDeep"
+            android:padding="10dp"
+            android:layout_marginTop="6dp">
+
+            <TextView
+                android:id="@+id/tvLog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Text.NeoTag.Mono"
+                android:textSize="11sp"
+                android:textColor="@color/green" />
+        </ScrollView>
+    </LinearLayout>
+</ScrollView>

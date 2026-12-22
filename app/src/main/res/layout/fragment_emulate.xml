@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/emu_title"
+            style="@style/Text.NeoTag.Label" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/panel_bg_warn"
+            android:padding="12dp"
+            android:layout_marginTop="10dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="⚠ TẠI SAO READER KHÔNG NHẬN ĐIỆN THOẠI?"
+                android:textColor="@color/red"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/textDim"
+                android:textSize="12sp"
+                android:lineSpacingExtra="4dp"
+                android:text="• Reader thang máy/xe/cửa đa số chỉ check UID — Android KHÔNG cho phép đổi UID của máy (kẹt cứng firmware chip NFC, mọi app đều vậy, không phải lỗi app).\n• Mô phỏng HCE chỉ phát dữ liệu ISO 14443-4 — chỉ reader hỗ trợ ISO fallback mới nhận (rất hiếm).\n\n✅ CÁCH DÙNG ĐƯỢC 100% (thẻ NFC 13.56MHz):\n1. Quét thẻ gốc → ĐỌC TOÀN BỘ THẺ (đủ UID là đủ cho reader check UID)\n2. Mua THẺ MA Gen1A/CUID (~10-20k, tìm 'thẻ ma CUID')\n3. Vào tab ĐÃ LƯU → mở thẻ → GHI → tick GHI CẢ UID → chạm thẻ ma\n4. Thẻ ma chạm reader = nhận như thẻ gốc\n\n• Thẻ 125kHz (EM4100): điện thoại KHÔNG đọc/ghi được — cần Flipper Zero/Proxmark/Chameleon Ultra.\n• Reader check data + key riêng (không phải key mặc định): phải dùng thiết bị phần cứng để bắt key (Proxmark3/Flipper)." />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CHỌN THẺ ĐÃ LƯU"
+            style="@style/Text.NeoTag.Label"
+            android:layout_marginTop="16dp" />
+
+        <Spinner
+            android:id="@+id/spinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/panel_bg"
+            android:padding="10dp"
+            android:layout_marginTop="8dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnToggle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/btn_start_emu"
+            app:backgroundTint="@color/green"
+            app:cornerRadius="10dp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/btn_stop_emu"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            app:strokeColor="@color/red"
+            android:textColor="@color/red"
+            app:cornerRadius="10dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPref"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/btn_set_pref"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            app:strokeColor="@color/accent"
+            android:textColor="@color/accent"
+            app:cornerRadius="10dp" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Text.NeoTag.Mono"
+            android:textSize="12sp"
+            android:layout_marginTop="14dp" />
+
+        <TextView
+            android:id="@+id/tvDefault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Text.NeoTag.Mono"
+            android:textColor="@color/textDim"
+            android:textSize="12sp"
+            android:layout_marginTop="6dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:textColor="@color/textDim"
+            android:textSize="11sp"
+            android:lineSpacingExtra="4dp"
+            android:text="CÁCH HOẠT ĐỘNG: khi bật mô phỏng, máy phát dữ liệu thẻ qua NFC theo giao thức ISO 14443-4 (AID NeoTag + MIFARE). Reader đặt máy lên sẽ nhận dữ liệu dump. Tắt app/máy khóa vẫn chạy nếu được đặt làm mặc định." />
+    </LinearLayout>
+</ScrollView>

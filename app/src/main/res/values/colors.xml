@@ -1,0 +1,16 @@
+<resources>
+    <color name="bg">#06090F</color>
+    <color name="panel">#0D1420</color>
+    <color name="panelDeep">#0A0F16</color>
+    <color name="panelStroke">#2A4A55</color>
+    <color name="accent">#14F0FF</color>
+    <color name="accentDim">#0E8FA0</color>
+    <color name="green">#2BFFB0</color>
+    <color name="red">#FF5470</color>
+    <color name="amber">#FFC44D</color>
+    <color name="textMain">#E6F1FF</color>
+    <color name="textDim">#7C8FA5</color>
+    <color name="chipBg">#0F2230</color>
+    <color name="navBg">#0A0E15</color>
+    <color name="onPrimary">#001318</color>
+</resources>

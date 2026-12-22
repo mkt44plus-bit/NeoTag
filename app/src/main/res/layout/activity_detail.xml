@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/tvName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/textMain"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvMeta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        style="@style/Text.NeoTag.Mono"
+        android:textColor="@color/textDim"
+        android:textSize="11sp"
+        android:layout_marginTop="4dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="12dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnWrite"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="GHI"
+            android:textSize="12sp"
+            app:strokeColor="@color/amber"
+            android:textColor="@color/amber"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            app:cornerRadius="10dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnExport"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="XUẤT"
+            android:textSize="12sp"
+            app:strokeColor="@color/accent"
+            android:textColor="@color/accent"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            app:cornerRadius="10dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEmulate"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="MÔ PHỎNG"
+            android:textSize="12sp"
+            app:strokeColor="@color/green"
+            android:textColor="@color/green"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            app:cornerRadius="10dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRename"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="ĐỔI TÊN"
+            android:textSize="12sp"
+            app:strokeColor="@color/panelStroke"
+            android:textColor="@color/textDim"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            app:cornerRadius="10dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDelete"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="XÓA"
+            android:textSize="12sp"
+            app:strokeColor="@color/red"
+            android:textColor="@color/red"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            app:cornerRadius="10dp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/panelDeep"
+        android:layout_marginTop="12dp"
+        android:padding="10dp">
+
+        <TextView
+            android:id="@+id/tvBlocks"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Text.NeoTag.Mono"
+            android:textSize="11sp"
+            android:lineSpacingExtra="3dp" />
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingTop="8dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/textDim"
+        android:textSize="12sp"
+        android:lineSpacingExtra="4dp"
+        android:text="Ghi dữ liệu thẻ đã đọc sang một thẻ MIFARE khác (thẻ trắng). Nếu thẻ đích là THẺ MA Gen1A/CUID thì có thể ghi cả UID để tạo bản clone chạy như thẻ gốc." />
+
+    <CheckBox
+        android:id="@+id/chkUid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Ghi cả UID (block 0 — chỉ thẻ ma Gen1A/CUID)"
+        android:textSize="12sp" />
+
+    <CheckBox
+        android:id="@+id/chkKeys"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checked="true"
+        android:text="Ghi cả Key A/B + access bits"
+        android:textSize="12sp" />
+</LinearLayout>
