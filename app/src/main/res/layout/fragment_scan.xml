@@ -20,8 +20,8 @@
 
         <com.neotag.nfc.ui.RadarView
             android:id="@+id/radar"
-            android:layout_width="250dp"
-            android:layout_height="250dp"
+            android:layout_width="220dp"
+            android:layout_height="220dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="8dp" />
 
@@ -52,7 +52,8 @@
 
                 <TextView
                     android:id="@+id/chipType"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
                     android:layout_height="wrap_content"
                     android:background="@drawable/chip_bg"
                     android:paddingHorizontal="10dp"
@@ -73,26 +74,20 @@
             </LinearLayout>
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/label_uid"
-                style="@style/Text.NeoTag.Label"
-                android:layout_marginTop="12dp" />
-
-            <TextView
                 android:id="@+id/tvUid"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 style="@style/Text.NeoTag.Mono"
                 android:textColor="@color/accent"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:layout_marginTop="10dp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginTop="6dp">
+                android:layout_marginTop="4dp">
 
                 <TextView
                     android:id="@+id/tvAtqa"
@@ -100,7 +95,7 @@
                     android:layout_height="wrap_content"
                     style="@style/Text.NeoTag.Mono"
                     android:textColor="@color/textDim"
-                    android:textSize="12sp" />
+                    android:textSize="11sp" />
 
                 <TextView
                     android:id="@+id/tvSak"
@@ -108,46 +103,24 @@
                     android:layout_height="wrap_content"
                     style="@style/Text.NeoTag.Mono"
                     android:textColor="@color/textDim"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
                     android:layout_marginStart="16dp" />
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvProfile"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                style="@style/Text.NeoTag.Mono"
-                android:textColor="@color/textDim"
-                android:textSize="11sp"
-                android:lineSpacingExtra="3dp"
-                android:layout_marginTop="10dp"
-                android:background="@color/panelDeep"
-                android:padding="8dp"
-                android:visibility="gone" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 app:indicatorColor="@color/accent"
                 app:trackColor="#122029"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/tvProgress"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                style="@style/Text.NeoTag.Mono"
-                android:textColor="@color/textDim"
-                android:textSize="11sp"
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDump"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 android:text="@string/btn_read_dump"
                 app:backgroundTint="@color/accent"
                 app:cornerRadius="10dp"
@@ -187,6 +160,46 @@
                 app:cornerRadius="10dp"
                 android:textColor="@color/amber"
                 android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDetail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="CHI TIẾT THẺ &amp; LOG ▾"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:textColor="@color/textDim"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvProfile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Text.NeoTag.Mono"
+                android:textColor="@color/textDim"
+                android:textSize="11sp"
+                android:lineSpacingExtra="3dp"
+                android:background="@color/panelDeep"
+                android:padding="8dp"
+                android:visibility="gone" />
+
+            <ScrollView
+                android:id="@+id/scrollLog"
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:background="@color/panelDeep"
+                android:padding="8dp"
+                android:layout_marginTop="6dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvLog"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.NeoTag.Mono"
+                    android:textSize="11sp"
+                    android:textColor="@color/green" />
+            </ScrollView>
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -194,47 +207,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="XÓA SẠCH THẺ (WIPE — TRẢ VỀ KEY MẶC ĐỊNH)"
+            android:text="XÓA SẠCH THẺ (WIPE)"
             style="@style/Widget.Material3.Button.OutlinedButton"
             app:strokeColor="@color/red"
             android:textColor="@color/red"
             app:cornerRadius="10dp" />
-
-        <TextView
-            android:id="@+id/tvGuide"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/panel_bg"
-            android:padding="10dp"
-            android:layout_marginTop="10dp"
-            android:text="💡 DÙNG THẬT 100%: bấm SAO CHÉP SANG THẺ KHÁC → ghi sang THẺ MA Gen1A/CUID (mua ~10-20k, tick Ghi cả UID). Reader thang máy/cửa chỉ check UID → thẻ ma nhận như thẻ gốc. Mô phỏng HCE chỉ với reader ISO (hiếm)."
-            android:textColor="@color/amber"
-            android:textSize="11sp"
-            android:lineSpacingExtra="3dp"
-            android:visibility="gone" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/label_log"
-            style="@style/Text.NeoTag.Label"
-            android:layout_marginTop="14dp" />
-
-        <ScrollView
-            android:id="@+id/scrollLog"
-            android:layout_width="match_parent"
-            android:layout_height="180dp"
-            android:background="@color/panelDeep"
-            android:padding="10dp"
-            android:layout_marginTop="6dp">
-
-            <TextView
-                android:id="@+id/tvLog"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                style="@style/Text.NeoTag.Mono"
-                android:textSize="11sp"
-                android:textColor="@color/green" />
-        </ScrollView>
     </LinearLayout>
 </ScrollView>

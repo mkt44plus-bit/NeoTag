@@ -96,7 +96,7 @@
                 android:textColor="@color/textDim"
                 android:textSize="12sp"
                 android:lineSpacingExtra="4dp"
-                android:text="• App đọc release &quot;latest&quot; trên GitHub và so sánh versionCode.\n• Khi đẩy code mới lên (tăng versionCode), GitHub Actions tự build và publish.\n• Trên app chỉ cần bấm TẢI VÀ CÀI ĐẶT → trình cài đặt của Android hiện ra → bấm Cài.\n• Lần đầu cần bật quyền &quot;Cài ứng dụng không xác định&quot; cho NeoTag (app sẽ tự mở màn hình bật quyền)." />
+                android:text="Push code mới (tăng versionCode) → GitHub tự build → app bấm TẢI VÀ CÀI ĐẶT là xong." />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -40,7 +40,7 @@
                 android:textColor="@color/textDim"
                 android:textSize="12sp"
                 android:lineSpacingExtra="4dp"
-                android:text="• Reader thang máy/xe/cửa đa số chỉ check UID — Android KHÔNG cho phép đổi UID của máy (kẹt cứng firmware chip NFC, mọi app đều vậy, không phải lỗi app).\n• Mô phỏng HCE chỉ phát dữ liệu ISO 14443-4 — chỉ reader hỗ trợ ISO fallback mới nhận (rất hiếm).\n\n✅ CÁCH DÙNG ĐƯỢC 100% (thẻ NFC 13.56MHz):\n1. Quét thẻ gốc → ĐỌC TOÀN BỘ THẺ (đủ UID là đủ cho reader check UID)\n2. Mua THẺ MA Gen1A/CUID (~10-20k, tìm 'thẻ ma CUID')\n3. Vào tab ĐÃ LƯU → mở thẻ → GHI → tick GHI CẢ UID → chạm thẻ ma\n4. Thẻ ma chạm reader = nhận như thẻ gốc\n\n• Thẻ 125kHz (EM4100): điện thoại KHÔNG đọc/ghi được — cần Flipper Zero/Proxmark/Chameleon Ultra.\n• Reader check data + key riêng (không phải key mặc định): phải dùng thiết bị phần cứng để bắt key (Proxmark3/Flipper)." />
+                android:text="⚠ Reader thang máy/xe/cửa đa số CHỈ CHECK UID — Android khóa UID máy → không qua được (mọi app đều vậy).\n\n✅ DÙNG THẬT 100%: ĐÃ LƯU → mở thẻ → GHI → tick GHI CẢ UID → ghi sang THẺ MA Gen1A/CUID (~10-20k) → thẻ ma chạm reader như thẻ gốc.\n\nThẻ 125kHz: phone không đọc được — cần Flipper/Proxmark." />
         </LinearLayout>
 
         <TextView
@@ -114,6 +114,6 @@
             android:textColor="@color/textDim"
             android:textSize="11sp"
             android:lineSpacingExtra="4dp"
-            android:text="CÁCH HOẠT ĐỘNG: khi bật mô phỏng, máy phát dữ liệu thẻ qua NFC theo giao thức ISO 14443-4 (AID NeoTag + MIFARE). Reader đặt máy lên sẽ nhận dữ liệu dump. Tắt app/máy khóa vẫn chạy nếu được đặt làm mặc định." />
+            android:text="Bật mô phỏng = máy phát data dump qua ISO 14443-4 (dùng cho reader ISO / test 2 điện thoại)." />
     </LinearLayout>
 </ScrollView>

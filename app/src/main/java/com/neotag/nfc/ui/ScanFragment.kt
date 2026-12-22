@@ -32,6 +32,7 @@ class ScanFragment : Fragment() {
     private val main = Handler(Looper.getMainLooper())
     private var lastTag: Tag? = null
     private var currentDump: CardDump? = null
+    private var detailsOpen = false
 
     private lateinit var radar: RadarView
     private lateinit var tvStatus: TextView
@@ -43,14 +44,13 @@ class ScanFragment : Fragment() {
     private lateinit var tvSak: TextView
     private lateinit var tvProfile: TextView
     private lateinit var progress: LinearProgressIndicator
-    private lateinit var tvProgress: TextView
     private lateinit var btnDump: MaterialButton
     private lateinit var btnSave: MaterialButton
     private lateinit var btnEmu: MaterialButton
     private lateinit var btnWrite: MaterialButton
     private lateinit var btnWipe: MaterialButton
+    private lateinit var btnDetail: MaterialButton
     private lateinit var tvLog: TextView
-    private lateinit var tvGuide: TextView
     private lateinit var scrollLog: android.widget.ScrollView
 
     override fun onCreateView(
@@ -68,22 +68,22 @@ class ScanFragment : Fragment() {
         tvSak = view.findViewById(R.id.tvSak)
         tvProfile = view.findViewById(R.id.tvProfile)
         progress = view.findViewById(R.id.progress)
-        tvProgress = view.findViewById(R.id.tvProgress)
         btnDump = view.findViewById(R.id.btnDump)
         btnSave = view.findViewById(R.id.btnSave)
         btnEmu = view.findViewById(R.id.btnEmu)
         btnWrite = view.findViewById(R.id.btnWrite)
         btnWipe = view.findViewById(R.id.btnWipe)
+        btnDetail = view.findViewById(R.id.btnDetail)
         tvLog = view.findViewById(R.id.tvLog)
-        tvGuide = view.findViewById(R.id.tvGuide)
         scrollLog = view.findViewById(R.id.scrollLog)
 
         btnDump.setOnClickListener { startDump() }
         btnSave.setOnClickListener { saveCurrent(true) }
+        btnDetail.setOnClickListener { toggleDetails() }
         btnEmu.setOnClickListener {
             val d = currentDump ?: return@setOnClickListener
             AlertDialog.Builder(requireContext())
-                .setTitle("Mô phỏng HCE — đọc kỹ")
+                .setTitle("Mô phỏng HCE — lưu ý")
                 .setMessage(
                     "HCE chỉ hoạt động với reader đọc ISO 14443-4 (rất hiếm).\n\n" +
                     "Reader thang máy/xe/cửa đa số chỉ check UID → KHÔNG nhận máy, vì Android không cho phép đổi UID.\n\n" +
@@ -101,15 +101,15 @@ class ScanFragment : Fragment() {
             AlertDialog.Builder(requireContext())
                 .setTitle("⚠ XÓA SẠCH THẺ")
                 .setMessage(
-                    "Thẻ ĐƯA VÀO TIẾP THEO sẽ bị: data xoá về 0x00 + key trả về mặc định FFFFFFFFFFFF (cấu hình xuất xưởng).\n\n" +
+                    "Thẻ ĐƯA VÀO TIẾP THEO sẽ bị: data xoá về 0x00 + key trả về mặc định FFFFFFFFFFFF.\n\n" +
                     "⚠ CHỈ dùng với thẻ trắng / thẻ ma / thẻ test của bạn.\n" +
                     "⚠ XOÁ THẺ GỐC thang máy = MẤT THẺ VĨNH VIỄN!\n" +
-                    "⚠ Sector có key riêng (không trong từ điển) sẽ KHÔNG bị đụng tới."
+                    "⚠ Sector có key riêng sẽ KHÔNG bị đụng tới."
                 )
                 .setPositiveButton("Tiếp tục — đưa thẻ vào") { _, _ ->
                     CardWriter.WriteQueue.wipeMode = true
                     CardWriter.WriteQueue.pending = null
-                    tvStatus.text = "Đưa THẺ CẦN XOÁ vào mặt sau máy…"
+                    setState("⏳ Đưa THẺ CẦN XOÁ vào…")
                     log("→ Chế độ WIPE: chờ thẻ đích")
                 }
                 .setNegativeButton("Hủy", null)
@@ -121,13 +121,24 @@ class ScanFragment : Fragment() {
         super.onResume()
         val act = activity as? MainActivity
         act?.tagSink = { t -> main.post { onTag(t) } }
-        // Nhận thẻ bị buffer khi app vừa mở từ NFC hoặc trước đó đang ở tab khác
         act?.consumePendingTag()?.let { t -> main.post { onTag(t) } }
     }
 
     override fun onPause() {
         super.onPause()
         (activity as? MainActivity)?.tagSink = null
+    }
+
+    private fun toggleDetails() {
+        detailsOpen = !detailsOpen
+        tvProfile.visibility = if (detailsOpen) View.VISIBLE else View.GONE
+        scrollLog.visibility = if (detailsOpen) View.VISIBLE else View.GONE
+        btnDetail.text = if (detailsOpen) "THU GỌN ▴" else "CHI TIẾT THẺ & LOG ▾"
+        if (detailsOpen) scrollLog.post { scrollLog.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    private fun setState(s: String) {
+        tvStatus.text = s
     }
 
     private fun onTag(tag: Tag) {
@@ -152,11 +163,10 @@ class ScanFragment : Fragment() {
         val sakInt = (a?.sak ?: -1).toInt()
         val profile = CardProfile.describe(tag, sakInt, atqa)
         chipType.text = profile.name
-        chipSize.text = "UID ${tag.id.size} bytes"
+        chipSize.text = "UID ${tag.id.size}B"
         tvUid.text = uid.chunked(2).joinToString(" ")
         tvAtqa.text = "ATQA: $atqa"
         tvSak.text = "SAK: " + if (sakInt >= 0) String.format("%02X", sakInt) else "--"
-        tvProfile.visibility = View.VISIBLE
         tvProfile.text = "📍 DÙNG PHỔ BIẾN: ${profile.typicalUse}\n\n🛠 LÀM ĐƯỢC:\n${profile.actions}\n\n⚠ LƯU Ý:\n${profile.notes}"
 
         btnSave.visibility = View.GONE
@@ -165,28 +175,27 @@ class ScanFragment : Fragment() {
         btnDump.visibility = View.VISIBLE
 
         if (TagReader.isClassic(tag)) {
-            tvStatus.text = "Đã phát hiện thẻ — bấm ĐỌC TOÀN BỘ THẺ để dump"
+            setState("✓ Nhận thẻ — bấm ĐỌC TOÀN BỘ THẺ")
         } else if (TagReader.isUltralight(tag)) {
-            tvStatus.text = "Thẻ Ultralight/NTAG — bấm ĐỌC TOÀN BỘ THẺ"
+            setState("✓ Nhận thẻ Ultralight/NTAG — bấm ĐỌC TOÀN BỘ THẺ")
         } else {
-            tvStatus.text = "Thẻ này chỉ đọc được UID (không hỗ trợ dump)"
+            setState("✓ Nhận thẻ — chỉ đọc được UID")
             btnDump.text = "LƯU UID"
         }
-        log("Đã quét: ${profile.name} | UID: $uid")
+        log("Quét: ${profile.name} | UID: $uid")
     }
 
     private fun startDump() {
         val tag = lastTag ?: run {
-            tvStatus.text = "Không có thẻ — đưa thẻ vào lại"
+            setState("Không có thẻ — đưa thẻ vào lại")
             return
         }
         val ctx = requireContext()
         btnDump.isEnabled = false
-        tvStatus.text = "Đang đọc thẻ…"
+        setState("⏳ Đang đọc…")
         progress.visibility = View.VISIBLE
-        tvProgress.visibility = View.VISIBLE
         val keys = KeyDictionary.load(ctx)
-        log("Bắt đầu dump với ${keys.size} key mặc định…")
+        log("Dump với ${keys.size} key mặc định…")
 
         val listener = object : TagReader.Listener {
             override fun onLog(msg: String) {
@@ -197,9 +206,9 @@ class ScanFragment : Fragment() {
                     if (total > 0) {
                         progress.max = total
                         progress.progress = done
-                        tvProgress.text = "$done / $total"
+                        setState("⏳ Đang đọc… $done/$total")
                     } else {
-                        tvProgress.text = "$done page…"
+                        setState("⏳ Đang đọc… $done page")
                     }
                 }
             }
@@ -214,9 +223,8 @@ class ScanFragment : Fragment() {
             main.post {
                 btnDump.isEnabled = true
                 progress.visibility = View.GONE
-                tvProgress.visibility = View.GONE
                 if (d == null) {
-                    tvStatus.text = "Đọc thất bại — thử lại"
+                    setState("✗ Đọc thất bại — thử lại")
                     log("✗ Đọc thất bại")
                     return@post
                 }
@@ -224,35 +232,19 @@ class ScanFragment : Fragment() {
                 lastTag = null
                 btnDump.text = getString(R.string.btn_read_dump)
                 if (d.bytes > 16) {
-                    tvStatus.text = "Đọc xong! Đã lưu tự động"
-                    btnSave.visibility = View.GONE
+                    val keyLine = when {
+                        d.keysA.any { it.isNotEmpty() } -> "key mặc định → clone dễ"
+                        d.keysA.isNotEmpty() -> "key riêng → chỉ clone UID"
+                        else -> "không cần key"
+                    }
+                    setState("✅ Đọc xong ${d.bytes}B • đã lưu • $keyLine")
                     btnEmu.visibility = View.VISIBLE
                     btnWrite.visibility = View.VISIBLE
-                    tvGuide.visibility = View.VISIBLE
-                    val prefs = requireContext().getSharedPreferences("neotag", 0)
-                    if (!prefs.getBoolean("clone_guide", false)) {
-                        prefs.edit().putBoolean("clone_guide", true).apply()
-                        AlertDialog.Builder(requireContext())
-                            .setTitle("Đọc thẻ xong — cách tạo bản clone dùng thật")
-                            .setMessage(
-                                "Máy KHÔNG thể giả UID của thẻ (giới hạn Android, mọi app đều vậy).\n\n" +
-                                "Để có bản clone chạy thật với reader thang máy/cửa:\n\n" +
-                                "1. Mua THẺ MA Gen1A/CUID (~10-20k, tìm 'thẻ ma CUID')\n" +
-                                "2. Bấm SAO CHÉP SANG THẺ KHÁC\n" +
-                                "3. Tick GHI CẢ UID → đưa thẻ ma vào\n" +
-                                "4. Thẻ ma giờ chạm reader như thẻ gốc 100%"
-                            )
-                            .setPositiveButton("OK", null)
-                            .show()
-                    }
                 } else {
-                    tvStatus.text = "Chỉ có UID — bấm LƯU UID để lưu"
-                    btnSave.visibility = View.VISIBLE
+                    setState("✅ Đã lưu UID ${d.bytes}B")
                     btnEmu.visibility = View.VISIBLE
-                    btnWrite.visibility = View.GONE
                 }
-                saveCurrent(false)
-                // Cập nhật kết quả dò key vào hồ sơ thẻ
+                // Kết quả chi tiết chỉ nằm trong phần CHI TIẾT
                 val keyStatus = when {
                     d.keysA.any { it.isNotEmpty() } ->
                         "✓ CÓ sector dùng key xuất xưởng → clone data dễ dàng"
@@ -261,6 +253,7 @@ class ScanFragment : Fragment() {
                     else -> ""
                 }
                 if (keyStatus.isNotEmpty()) tvProfile.append("\n\nKẾT QUẢ DUMP: $keyStatus")
+                saveCurrent(false)
             }
         }.start()
     }
@@ -296,8 +289,8 @@ class ScanFragment : Fragment() {
                 CardWriter.WriteQueue.pending = src
                 CardWriter.WriteQueue.withUid = chkUid.isChecked
                 CardWriter.WriteQueue.withKeys = chkKeys.isChecked
-                tvStatus.text = "Đưa THẺ ĐÍCH (thẻ trắng/ma) vào mặt sau máy…"
-                log("→ Chế độ ghi: đang chờ thẻ đích")
+                setState("⏳ Đưa THẺ ĐÍCH (trắng/ma) vào…")
+                log("→ Chế độ ghi: chờ thẻ đích")
             }
             .setNegativeButton("Hủy", null)
             .show()
@@ -307,8 +300,8 @@ class ScanFragment : Fragment() {
         val src = CardWriter.WriteQueue.pending ?: return
         val ctx = context ?: return
         val keys = KeyDictionary.load(ctx)
-        tvStatus.text = "Đang ghi thẻ…"
-        log("→ Bắt đầu ghi ${src.type} sang thẻ đích")
+        setState("⏳ Đang ghi…")
+        log("→ Ghi ${src.type} sang thẻ đích")
         val listener = object : CardWriter.Listener {
             override fun onLog(msg: String) {
                 main.post { log(msg) }
@@ -319,7 +312,7 @@ class ScanFragment : Fragment() {
                         progress.max = total
                         progress.progress = done
                         progress.visibility = View.VISIBLE
-                        tvProgress.text = "ghi $done / $total"
+                        setState("⏳ Đang ghi… $done/$total")
                     }
                 }
             }
@@ -336,8 +329,7 @@ class ScanFragment : Fragment() {
             CardWriter.WriteQueue.pending = null
             main.post {
                 progress.visibility = View.GONE
-                tvProgress.visibility = View.GONE
-                tvStatus.text = "Ghi xong — xem log"
+                setState("✍️ Ghi xong")
                 AlertDialog.Builder(requireContext())
                     .setTitle("Kết quả ghi")
                     .setMessage(res)
@@ -350,8 +342,8 @@ class ScanFragment : Fragment() {
     private fun performWipe(target: Tag) {
         val ctx = context ?: return
         val keys = KeyDictionary.load(ctx)
-        tvStatus.text = "Đang xoá thẻ…"
-        log("→ WIPE: xoá sạch thẻ đích")
+        setState("⏳ Đang xoá thẻ…")
+        log("→ WIPE thẻ đích")
         val listener = object : CardWriter.Listener {
             override fun onLog(msg: String) {
                 main.post { log(msg) }
@@ -362,7 +354,7 @@ class ScanFragment : Fragment() {
                         progress.max = total
                         progress.progress = done
                         progress.visibility = View.VISIBLE
-                        tvProgress.text = "wipe $done / $total"
+                        setState("⏳ Đang xoá… $done/$total")
                     }
                 }
             }
@@ -371,13 +363,12 @@ class ScanFragment : Fragment() {
             val res: String = if (TagReader.isClassic(target)) {
                 CardWriter.wipeClassic(target, keys, listener)
             } else {
-                "WIPE chỉ hỗ trợ MIFARE Classic (thẻ Ultralight/NTAG không cần key nên ghi 0 trực tiếp được nếu muốn)"
+                "WIPE chỉ hỗ trợ MIFARE Classic"
             }
             CardWriter.WriteQueue.wipeMode = false
             main.post {
                 progress.visibility = View.GONE
-                tvProgress.visibility = View.GONE
-                tvStatus.text = "Wipe xong — xem log"
+                setState("✅ Xoá xong")
                 AlertDialog.Builder(requireContext())
                     .setTitle("Kết quả xoá thẻ")
                     .setMessage(res)
