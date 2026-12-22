@@ -23,14 +23,23 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --no-daemon
+      - name: Decode signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_B64" | base64 -d > keystore.jks
+
+      - name: Build release APK (signed, same key as installed app)
+        env:
+          KEYSTORE_FILE: keystore.jks
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: ./gradlew assembleRelease --no-daemon
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: NeoTag-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/release/app-release.apk
 
       - name: Publish release "latest"
         env:
@@ -38,7 +47,7 @@ jobs:
         run: |
           VNAME=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           VCODE=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
-          cp app/build/outputs/apk/debug/app-debug.apk NeoTag.apk
+          cp app/build/outputs/apk/release/app-release.apk NeoTag.apk
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
           gh release create latest NeoTag.apk \
             --title "NeoTag v$VNAME (code $VCODE)" \
