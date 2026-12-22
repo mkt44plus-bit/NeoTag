@@ -52,19 +52,29 @@ class UpdateFragment : Fragment() {
 
     private fun doCheck() {
         val ctx = context ?: return
-        tvStatus.text = "Đang kiểm tra GitHub Releases…"
+        tvStatus.text = "⏳ Đang kiểm tra…"
         btnInstall.visibility = View.GONE
+        pendingInfo = null
         Thread {
-            val info = UpdateManager.checkUpdate()
+            val outcome = UpdateManager.checkUpdateDetailed(ctx)
             main.post {
                 if (!isAdded) return@post
-                if (info == null) {
-                    tvStatus.text = "✓ Bạn đang dùng bản mới nhất (hoặc chưa kết nối được GitHub)"
-                    pendingInfo = null
-                } else {
-                    pendingInfo = info
-                    tvStatus.text = "● CÓ BẢN MỚI: ${info.versionName} (code ${info.versionCode})\nBấm TẢI VÀ CÀI ĐẶT để cập nhật"
-                    btnInstall.visibility = View.VISIBLE
+                when (outcome.state) {
+                    UpdateManager.CheckState.UP_TO_DATE -> {
+                        tvStatus.text = "✓ Không có bản cập nhật nào — bạn đang dùng bản mới nhất"
+                    }
+                    UpdateManager.CheckState.NO_CONNECTION -> {
+                        tvStatus.text = "✗ Không kết nối được GitHub — kiểm tra mạng rồi thử lại"
+                    }
+                    UpdateManager.CheckState.NOT_CONFIGURED -> {
+                        tvStatus.text = "Chưa cấu hình repo cập nhật"
+                    }
+                    UpdateManager.CheckState.AVAILABLE -> {
+                        val info = outcome.info!!
+                        pendingInfo = info
+                        tvStatus.text = "● CÓ BẢN MỚI: ${info.versionName}\nBấm TẢI VÀ CÀI ĐẶT để cập nhật"
+                        btnInstall.visibility = View.VISIBLE
+                    }
                 }
             }
         }.start()

@@ -17,32 +17,6 @@
             android:text="@string/emu_title"
             style="@style/Text.NeoTag.Label" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/panel_bg_warn"
-            android:padding="12dp"
-            android:layout_marginTop="10dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="⚠ TẠI SAO READER KHÔNG NHẬN ĐIỆN THOẠI?"
-                android:textColor="@color/red"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textColor="@color/textDim"
-                android:textSize="12sp"
-                android:lineSpacingExtra="4dp"
-                android:text="⚠ Reader thang máy/xe/cửa đa số CHỈ CHECK UID — Android khóa UID máy → không qua được (mọi app đều vậy).\n\n✅ DÙNG THẬT 100%: ĐÃ LƯU → mở thẻ → GHI → tick GHI CẢ UID → ghi sang THẺ MA Gen1A/CUID (~10-20k) → thẻ ma chạm reader như thẻ gốc.\n\nThẻ 125kHz: phone không đọc được — cần Flipper/Proxmark." />
-        </LinearLayout>
-
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -106,14 +80,5 @@
             android:textColor="@color/textDim"
             android:textSize="12sp"
             android:layout_marginTop="6dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:textColor="@color/textDim"
-            android:textSize="11sp"
-            android:lineSpacingExtra="4dp"
-            android:text="Bật mô phỏng = máy phát data dump qua ISO 14443-4 (dùng cho reader ISO / test 2 điện thoại)." />
     </LinearLayout>
 </ScrollView>

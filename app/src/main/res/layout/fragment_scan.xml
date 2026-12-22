@@ -35,6 +35,15 @@
             android:textColor="@color/textDim"
             android:layout_marginTop="4dp" />
 
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:indicatorColor="@color/accent"
+            app:trackColor="#122029"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/panelResult"
             android:layout_width="match_parent"
@@ -106,15 +115,6 @@
                     android:textSize="11sp"
                     android:layout_marginStart="16dp" />
             </LinearLayout>
-
-            <com.google.android.material.progressindicator.LinearProgressIndicator
-                android:id="@+id/progress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                app:indicatorColor="@color/accent"
-                app:trackColor="#122029"
-                android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDump"

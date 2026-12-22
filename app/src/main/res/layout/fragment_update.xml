@@ -72,31 +72,5 @@
             app:cornerRadius="10dp"
             android:textStyle="bold"
             android:visibility="gone" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/panel_bg_warn"
-            android:padding="12dp"
-            android:layout_marginTop="16dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="CÁCH HOẠT ĐỘNG"
-                android:textColor="@color/amber"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textColor="@color/textDim"
-                android:textSize="12sp"
-                android:lineSpacingExtra="4dp"
-                android:text="Push code mới (tăng versionCode) → GitHub tự build → app bấm TẢI VÀ CÀI ĐẶT là xong." />
-        </LinearLayout>
     </LinearLayout>
 </ScrollView>

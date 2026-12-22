@@ -37,6 +37,10 @@ object UpdateManager {
         fun onError(msg: String) {}
     }
 
+    enum class CheckState { UP_TO_DATE, NO_CONNECTION, NOT_CONFIGURED, AVAILABLE }
+
+    data class CheckOutcome(val state: CheckState, val info: UpdateInfo? = null)
+
     fun currentVersionCode(ctx: Context): Long = try {
         val pm = ctx.packageManager
         val pi = if (Build.VERSION.SDK_INT >= 33) {
@@ -64,7 +68,20 @@ object UpdateManager {
     }
 
     /** Chạy trên thread nền. Trả về thông tin bản mới hơn, hoặc null nếu đã là bản mới / lỗi mạng. */
-    fun checkUpdate(): UpdateInfo? {
+    fun checkUpdate(): UpdateInfo? = fetchLatest()
+
+    /** Kiểm tra đầy đủ 4 trạng thái: đang mới nhất / lỗi mạng / chưa cấu hình / có bản mới. */
+    fun checkUpdateDetailed(ctx: Context): CheckOutcome {
+        if (Config.UPDATE_REPO.contains("OWNER")) return CheckOutcome(CheckState.NOT_CONFIGURED)
+        val info = fetchLatest() ?: return CheckOutcome(CheckState.NO_CONNECTION)
+        return if (info.versionCode > currentVersionCode(ctx)) {
+            CheckOutcome(CheckState.AVAILABLE, info)
+        } else {
+            CheckOutcome(CheckState.UP_TO_DATE)
+        }
+    }
+
+    private fun fetchLatest(): UpdateInfo? {
         return try {
             val url = URL("https://api.github.com/repos/" + Config.UPDATE_REPO + "/releases/latest")
             val conn = url.openConnection() as HttpURLConnection
