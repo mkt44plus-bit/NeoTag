@@ -11,16 +11,17 @@ android {
         applicationId = "com.neotag.nfc"
         minSdk = 24
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.7"
+        versionCode = 9
+        versionName = "1.8"
     }
 
     signingConfigs {
         create("ci") {
             // Ký release bằng keystore truyền qua biến môi trường (GitHub Secrets)
+            // Lưu ý: keystore decode ở GỐC repo → phải dùng rootProject.file()
             val ksPath = System.getenv("KEYSTORE_FILE")
-            if (ksPath != null && file(ksPath).exists()) {
-                storeFile = file(ksPath)
+            if (ksPath != null && rootProject.file(ksPath).exists()) {
+                storeFile = rootProject.file(ksPath)
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEYSTORE_PASSWORD")
@@ -32,7 +33,7 @@ android {
         release {
             isMinifyEnabled = false
             val ksPath = System.getenv("KEYSTORE_FILE")
-            signingConfig = if (ksPath != null && file(ksPath).exists()) {
+            signingConfig = if (ksPath != null && rootProject.file(ksPath).exists()) {
                 signingConfigs.getByName("ci")
             } else {
                 signingConfigs.getByName("debug")
