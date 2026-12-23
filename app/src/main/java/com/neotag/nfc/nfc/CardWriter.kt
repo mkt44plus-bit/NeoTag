@@ -156,11 +156,19 @@ object CardWriter {
     ): String {
         val mfc = MifareClassic.get(target) ?: return "Thẻ đích không phải MIFARE Classic"
         val sb = StringBuilder()
+        // Guard: dump nguồn trống (UID-only / import lỗi) → không có gì để ghi
+        if (src.keysA.isEmpty() || src.blocks.none { it.length == 32 }) {
+            return "⚠ Dump nguồn KHÔNG có dữ liệu sector (keysA/block trống).\n" +
+                    "Hãy vào tab QUÉT → ĐỌC TOÀN BỘ THẺ trên thẻ gốc (phải thấy 'KẾT QUẢ DUMP: ✓ key xuất xưởng' hoặc 'key riêng' + có data) rồi mới sao chép."
+        }
         var okBlocks = 0
         var failBlocks = 0
         var okSectors = 0
         var failSectors = 0
+        var authFailed = 0
+        var silentSectors = 0
         val srcSectors = src.keysA.size
+        var sectorsTotal = 0
         try {
             mfc.connect()
             val targetSectors = mfc.sectorCount
@@ -178,11 +186,13 @@ object CardWriter {
                 }
             }
             val sectors = minOf(targetSectors, srcSectors)
+            sectorsTotal = sectors
             listener.onProgress(0, sectors)
             for (s in 0 until sectors) {
                 val auth = findAuth(mfc, s, keys, src)
                 if (auth == null) {
-                    listener.onLog("✗ Sector $s: không mở được khóa trên thẻ đích")
+                    listener.onLog("✗ Sector $s: không mở được khóa trên thẻ đích (key không có trong kho ${keys.size} key)")
+                    authFailed++
                     failSectors++
                     listener.onProgress(s + 1, sectors)
                     continue
@@ -209,8 +219,14 @@ object CardWriter {
                         wrote = false
                     }
                 }
-                if (wrote && wroteAny) okSectors++ else if (!wrote) failSectors++
-                listener.onLog("Sector $s: ${if (wrote) "✓" else "△ có block lỗi"}")
+                when {
+                    !wrote -> { failSectors++; listener.onLog("✗ Sector $s: có block ghi lỗi") }
+                    wroteAny -> okSectors++
+                    else -> {
+                        silentSectors++
+                        listener.onLog("△ Sector $s: auth OK nhưng 0 block ghi — dump nguồn thiếu block dữ liệu")
+                    }
+                }
                 listener.onProgress(s + 1, sectors)
             }
         } catch (e: Exception) {
@@ -220,6 +236,17 @@ object CardWriter {
         }
         sb.append("Kết quả: OK ").append(okBlocks).append(" block / lỗi ").append(failBlocks)
             .append(" block (").append(okSectors).append(" sector OK)\n")
+        if (authFailed > 0 && okBlocks == 0) {
+            sb.append("\n⚠ ").append(authFailed).append("/").append(sectorsTotal)
+                .append(" sector KHÔNG mở được khóa trên THẺ ĐÍCH → thẻ đích dùng key riêng, không nằm trong kho ")
+                .append(keys.size).append(" key.\n")
+                .append("Chỉ ghi được vào: thẻ trắng/thẻ ma MỚI (key xuất xưởng FFFFFFFFFFFF), thẻ đã biết key.\n")
+                .append("MCT hay app nào cũng không ghi được thẻ khóa riêng như vậy — đây là giới hạn của thẻ, không phải lỗi app.")
+        }
+        if (silentSectors > 0) {
+            sb.append("\n△ ").append(silentSectors)
+                .append(" sector auth OK nhưng 0 block ghi — dump nguồn thiếu dữ liệu block (hãy dump lại thẻ gốc).")
+        }
         return sb.toString()
     }
 
