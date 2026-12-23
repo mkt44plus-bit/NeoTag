@@ -291,10 +291,10 @@ class ScanFragment : Fragment() {
                     gen1aDetected = gen1a
                     if (gen1a) {
                         tvMagic.setTextColor(ContextCompat.getColor(c, R.color.green))
-                        tvMagic.text = "🟢 THẺ MA GEN1A — backdoor OK → ghi UID được (SAO CHÉP + tick Ghi cả UID)"
+                        tvMagic.text = "● THẺ MA GEN1A — backdoor OK → ghi UID được (SAO CHÉP + tick Ghi cả UID)"
                     } else {
                         tvMagic.setTextColor(ContextCompat.getColor(c, R.color.textDim))
-                        tvMagic.text = "⚪ Không phản hồi backdoor Gen1A — kết luận sau khi dump block 0"
+                        tvMagic.text = "● Không phản hồi backdoor Gen1A — kết luận sau khi dump block 0"
                     }
                 }
             }.start()
@@ -390,11 +390,11 @@ class ScanFragment : Fragment() {
                         when {
                             TagReader.isFactoryBlock0(d.blocks[0]) -> {
                                 tvMagic.setTextColor(ContextCompat.getColor(ctx2, R.color.amber))
-                                tvMagic.text = "🟡 Block 0 còn pattern xuất xưởng → THẺ MA Gen2/CUID (mới) — bấm SAO CHÉP + Ghi cả UID để xác nhận"
+                                tvMagic.text = "● Block 0 còn pattern xuất xưởng → THẺ MA Gen2/CUID (mới) — bấm SAO CHÉP + Ghi cả UID để xác nhận"
                             }
                             !gen1aDetected -> {
                                 tvMagic.setTextColor(ContextCompat.getColor(ctx2, R.color.red))
-                                tvMagic.text = "🔴 THẺ THƯỜNG — block 0 đã khóa cứng, KHÔNG đổi được UID (cần thẻ ma Gen1A/CUID)"
+                                tvMagic.text = "● THẺ THƯỜNG — block 0 đã khóa cứng, KHÔNG đổi được UID (cần thẻ ma Gen1A/CUID)"
                             }
                         }
                     }
