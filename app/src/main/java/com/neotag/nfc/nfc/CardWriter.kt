@@ -178,12 +178,8 @@ object CardWriter {
                 sb.append("ℹ Thẻ đích nhiều sector hơn nguồn ($targetSectors > $srcSectors) — các sector còn lại giữ nguyên.\n")
             }
             if (writeUid && src.blocks.isNotEmpty()) {
-                val block0 = src.blocks[0]
-                if (block0.length == 32) {
-                    val res = writeManufacturerBlock(target, Hex.hexToBytes(block0), src, keys, listener)
-                    sb.append(res).append('\n')
-                    runCatching { if (!mfc.isConnected) mfc.connect() }
-                }
+                // UID được ghi CUỐI CÙNG (sau vòng lặp sector) — đổi UID phá phiên thẻ,
+                // nếu ghi UID trước thì mọi auth sector sau đó đều fail ("0 sector OK").
             }
             val sectors = minOf(targetSectors, srcSectors)
             sectorsTotal = sectors
@@ -246,6 +242,17 @@ object CardWriter {
         if (silentSectors > 0) {
             sb.append("\n△ ").append(silentSectors)
                 .append(" sector auth OK nhưng 0 block ghi — dump nguồn thiếu dữ liệu block (hãy dump lại thẻ gốc).")
+        }
+        // UID ghi CUỐI CÙNG: đổi UID (block 0) sẽ phá phiên kết nối thẻ — mọi auth sau đó đều fail
+        // (đây là lý do "0 sector OK" khi ghi UID trước). Chuẩn workflow MCT/Proxmark: data trước, UID sau.
+        if (writeUid && src.blocks.isNotEmpty()) {
+            val block0 = src.blocks[0]
+            if (block0.length == 32) {
+                runCatching { mfc.close() }
+                val res = writeManufacturerBlock(target, Hex.hexToBytes(block0), src, keys, listener)
+                sb.append("\n— UID —\n").append(res).append('\n')
+                sb.append("Sau khi ghi UID: rút thẻ ra rồi chạm LẠI để kích hoạt UID mới.")
+            }
         }
         return sb.toString()
     }
