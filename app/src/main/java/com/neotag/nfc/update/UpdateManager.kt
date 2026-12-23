@@ -13,6 +13,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 /**
  * Cơ chế tự cập nhật:
@@ -28,7 +29,8 @@ object UpdateManager {
         val versionCode: Long,
         val versionName: String,
         val apkUrl: String,
-        val notes: String
+        val notes: String,
+        val sha256: String = ""
     )
 
     interface Listener {
@@ -110,7 +112,9 @@ object UpdateManager {
                 }
             }
             if (apkUrl.isEmpty() || vcode <= 0) return null
-            UpdateInfo(vcode, name, apkUrl, json.optString("body", ""))
+            val sha = Regex("SHA256\\s*=\\s*([0-9a-fA-F]{64})").find(json.optString("body", ""))
+                ?.groupValues?.getOrNull(1)?.lowercase() ?: ""
+            UpdateInfo(vcode, name, apkUrl, json.optString("body", ""), sha)
         } catch (e: Exception) {
             null
         }
@@ -145,11 +149,33 @@ object UpdateManager {
                 }
             }
             conn.disconnect()
+            // Xác minh SHA-256 nếu release có ghi (workflow tự chèn SHA256=...)
+            if (info.sha256.isNotBlank()) {
+                val actual = sha256(out)
+                if (!actual.equals(info.sha256, ignoreCase = true)) {
+                    runCatching { out.delete() }
+                    listener.onError("SHA-256 không khớp — đã hủy cài đặt (file có thể bị can thiệp)")
+                    return null
+                }
+            }
             out
         } catch (e: Exception) {
             listener.onError("Lỗi tải: " + e.message)
             null
         }
+    }
+
+    private fun sha256(f: File): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { input ->
+            val buf = ByteArray(16384)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                md.update(buf, 0, n)
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it.toInt() and 0xFF) }
     }
 
     /** Máy đã được phép cài app từ nguồn không xác định chưa? */

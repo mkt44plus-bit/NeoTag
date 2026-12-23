@@ -15,11 +15,13 @@ data class CardDump(
     val timestamp: Long,
     val blocks: MutableList<String>,
     val keysA: MutableList<String>,
-    val keysB: MutableList<String>
+    val keysB: MutableList<String>,
+    val ndef: String = ""
 ) {
     val sectorCount: Int get() = keysA.size
     val blockCount: Int get() = blocks.size
     val isUltralightDump: Boolean get() = type.contains("Ultra") || type.contains("NTAG")
+    val isClassicDump: Boolean get() = !isUltralightDump && keysA.isNotEmpty()
 
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -33,6 +35,7 @@ data class CardDump(
         put("blocks", JSONArray(blocks))
         put("keysA", JSONArray(keysA))
         put("keysB", JSONArray(keysB))
+        put("ndef", ndef)
     }
 
     companion object {
@@ -52,7 +55,8 @@ data class CardDump(
                 timestamp = o.optLong("timestamp", System.currentTimeMillis()),
                 blocks = arr("blocks"),
                 keysA = arr("keysA"),
-                keysB = arr("keysB")
+                keysB = arr("keysB"),
+                ndef = o.optString("ndef", "")
             )
         }
     }

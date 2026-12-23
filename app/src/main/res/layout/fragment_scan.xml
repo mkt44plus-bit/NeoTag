@@ -203,6 +203,17 @@
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnKeys"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="KHO KEY — NHẬP / XOÁ KEY FILE"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            app:strokeColor="@color/accent"
+            android:textColor="@color/accent"
+            app:cornerRadius="10dp" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnWipe"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

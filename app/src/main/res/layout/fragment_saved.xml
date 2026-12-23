@@ -26,6 +26,18 @@
             android:text="@string/nav_saved"
             style="@style/Text.NeoTag.Label" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnImport"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="NHẬP DUMP (.mct / .bin)"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:textColor="@color/accent"
+            android:strokeColor="@color/accent"
+            app:cornerRadius="10dp"
+            xmlns:app="http://schemas.android.com/apk/res-auto" />
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler"
             android:layout_width="match_parent"

@@ -31,26 +31,27 @@ object CardProfile {
             }
             TagReader.isUltralight(tag) -> Info(
                 name = "MIFARE ULTRALIGHT / NTAG (SAK 00)",
-                typicalUse = "Thẻ khách sạn, vé sự kiện, quảng cáo NFC, tag dán thiết bị, nút chạm",
-                actions = "• ĐỌC TOÀN BỘ THẺ: dump toàn bộ pages — không cần key, luôn đọc được\n" +
-                        "• SAO CHÉP data sang thẻ NTAG trắng khác (không đổi UID)\n" +
-                        "• XÓA SẠCH: ghi 0 các page data",
+                typicalUse = "Nhãn dán NFC, móc khóa, vé sự kiện, thiết bị thông minh, thẻ giao thông một số nơi",
+                actions = "• ĐỌC TOÀN BỘ THẺ: dump toàn bộ page + nhận diện chip qua GET_VERSION\n" +
+                        "• Đọc nội dung NDEF (text/URL/MIME) nếu thẻ có NDEF\n" +
+                        "• SAO CHÉP data sang NTAG/Ultralight trắng khác (không đổi UID)\n" +
+                        "• XÓA SẠCH: ghi 0 các page data (giữ UID/CC/lock)",
                 notes = "• UID KHÔNG đổi được bằng phone — cần thẻ ma Ultralight chuyên dụng\n" +
-                        "• Reader check UID → cần thẻ ma; reader chỉ đọc data → ghi data thẳng là xong"
+                        "• Reader chỉ check UID → cần thẻ ma; reader chỉ đọc data → ghi data thẳng là xong"
             )
             tag.techList.contains(IsoDep::class.java.name) && sak == 0x20 -> Info(
                 name = "ISO 14443-4: DESFIRE / MIFARE PLUS SL3 (SAK 20)",
                 typicalUse = "Thẻ tàu điện/metro, toà nhà cao cấp, khu công nghệ, căn cước nội bộ",
-                actions = "• Đọc UID → clone UID sang thẻ ma Gen1A (chạy được nếu reader chỉ check UID)\n" +
-                        "• Mô phỏng HCE có cơ hội hơn vì thẻ gốc vốn là ISO-DEP",
+                actions = "• Chỉ đọc được UID + thông tin SAK/ATQA\n" +
+                        "• Lưu UID để đối chiếu; KHÔNG dump được data",
                 notes = "• KHÔNG dump được data bằng phone (mã hoá AES/3DES của DESFire)\n" +
-                        "• Full clone: cần Proxmark3/Chameleon + key hệ thống"
+                        "• UID DESFire 7 byte không ghi được sang block 0 Classic 4 byte — full clone cần Proxmark3/Chameleon + key hệ thống"
             )
             else -> Info(
                 name = "THẺ NFC KHÔNG XÁC ĐỊNH (SAK " + "%02X".format(sak) +
                         ", ATQA " + atqa.ifEmpty { "----" } + ")",
                 typicalUse = "Không rõ — có thể thẻ ISO 14443 B/F, thẻ đặc chủng",
-                actions = "• Đọc UID → thử clone UID sang thẻ ma Gen1A\n" +
+                actions = "• Đọc UID + thông tin SAK/ATQA\n" +
                         "• Thử ĐỌC TOÀN BỘ THẺ nếu app nhận diện được tech",
                 notes = "• Nếu là thẻ 125kHz (EM4100 — thẻ tròn/vuông xám dày) thì điện thoại KHÔNG đọc được gì"
             )
@@ -60,11 +61,11 @@ object CardProfile {
     private fun classicInfo(name: String) = Info(
         name = name,
         typicalUse = "Thẻ thang máy, cửa ra vào, chấm công, chỗ đỗ xe — LOẠI PHỔ BIẾN NHẤT",
-        actions = "• ĐỌC TOÀN BỘ THẺ: dump data nếu key nằm trong từ điển\n" +
-                "• SAO CHÉP sang thẻ ma Gen1A (tick Ghi cả UID) → clone chạy 100% với reader check UID\n" +
+        actions = "• ĐỌC TOÀN BỘ THẺ: dump data + key map nếu key nằm trong kho (~2.600 key)\n" +
+                "• SAO CHÉP sang thẻ ma Gen2/CUID (hoặc Gen1A) + tick Ghi UID → clone chạy với reader check UID\n" +
                 "• XÓA SẠCH: chỉ dùng với thẻ trắng/ma — không đụng thẻ gốc\n" +
-                "• XUẤT .bin/.mct: nạp vào Flipper/Proxmark/MIFARE Classic Tool",
-        notes = "• Dump thiếu sector = reader dùng key riêng → vẫn clone UID được nếu reader chỉ check UID\n" +
-                "• Thẻ ma Gen1A/CUID mua ~10-20k, tìm 'thẻ ma CUID'"
+                "• XUẤT .mct chuẩn MCT / .bin / .json; xem Access Bits, Value Block, BCC",
+        notes = "• Dump thiếu sector = reader dùng key riêng → thêm key ở KHO KEY hoặc vẫn clone UID được nếu reader chỉ check UID\n" +
+                "• Thẻ ma Gen2/CUID mua ~10-20k, tìm 'thẻ ma CUID' (Gen1A phụ thuộc chip NFC của máy)"
     )
 }

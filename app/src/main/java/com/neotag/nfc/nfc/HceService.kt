@@ -1,6 +1,10 @@
 package com.neotag.nfc.nfc
 
+import android.app.Activity
+import android.content.ComponentName
 import android.content.Context
+import android.nfc.NfcAdapter
+import android.nfc.cardemulation.CardEmulation
 import android.nfc.cardemulation.HostApduService
 import android.os.Bundle
 import com.neotag.nfc.model.CardDump
@@ -28,6 +32,31 @@ class HceService : HostApduService() {
         fun setActiveDump(ctx: Context, d: CardDump?) {
             dumpBytes = if (d == null) ByteArray(0) else flatten(d)
             name = d?.name ?: ""
+        }
+
+        /** Bật mô phỏng + đặt NeoTag làm HCE ưu tiên (giữ ưu tiên đến khi người dùng tắt). */
+        fun enable(ctx: Context, activity: Activity, d: CardDump): Boolean {
+            setActiveDump(ctx, d)
+            return setPreferred(ctx, activity)
+        }
+
+        fun setPreferred(ctx: Context, activity: Activity): Boolean {
+            val nfc = NfcAdapter.getDefaultAdapter(ctx) ?: return false
+            return runCatching {
+                CardEmulation.getInstance(nfc)
+                    .setPreferredService(activity, ComponentName(ctx, HceService::class.java))
+            }.getOrDefault(false)
+        }
+
+        fun disable(ctx: Context, activity: Activity?) {
+            setActiveDump(ctx, null)
+            if (activity != null) {
+                runCatching {
+                    NfcAdapter.getDefaultAdapter(activity)?.let { nfc ->
+                        CardEmulation.getInstance(nfc).unsetPreferredService(activity)
+                    }
+                }
+            }
         }
 
         private fun flatten(d: CardDump): ByteArray {

@@ -57,29 +57,21 @@ object DumpStore {
     }
 
     /**
-     * Export định dạng MIFARE Classic Tool (.mct dump) — chỉ áp dụng cho Classic.
+     * Export định dạng MIFARE Classic Tool (.mct dump chuẩn):
+     * mỗi sector bắt đầu bằng "+Sector: N", sau đó mỗi block 32 ký tự hex trên 1 dòng;
+     * block không đọc được ghi bằng 32 dấu '-'. MCT/Flipper/Proxmark đều đọc được định dạng này.
      */
     fun exportMct(ctx: Context, d: CardDump): File {
         val f = File(dir(ctx), nameFile(d, "mct"))
         val sb = StringBuilder()
-        sb.append("================= (NeoTag) Dump File =================\n")
-        sb.append("Auth error: no\n")
         var blk = 0
         for (s in d.keysA.indices) {
             val cnt = sectorBlockCount(s, d.keysA.size)
-            sb.append("= Sector: ").append(String.format(Locale.US, "0x%02X", s)).append(" =\n")
-            sb.append("Key A: ").append(d.keysA[s].ifEmpty { "____________" }).append("\n")
-            sb.append("Key B: ").append(d.keysB[s].ifEmpty { "____________" }).append("\n")
-            sb.append("Data:\n")
+            sb.append("+Sector: ").append(s).append('\n')
             for (b in 0 until cnt) {
                 val hex = d.blocks.getOrNull(blk) ?: ""
-                sb.append("Block ").append(String.format(Locale.US, "%02d", blk)).append(": ")
-                if (hex.length == 32) {
-                    sb.append(Hex.hexToBytes(hex).joinToString(" ") { String.format("%02X", it) })
-                } else {
-                    sb.append("?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ??")
-                }
-                sb.append("\n")
+                if (hex.length == 32) sb.append(hex.uppercase(Locale.US)) else sb.append("--------------------------------")
+                sb.append('\n')
                 blk++
             }
         }
@@ -94,7 +86,8 @@ object DumpStore {
     fun exportFlipperBin(ctx: Context, d: CardDump): File = exportBin(ctx, d)
 
     fun sectorBlockCount(sector: Int, total: Int): Int = when {
-        total == 40 -> if (sector < 16) 4 else 16
+        // MIFARE Classic 4K: 32 sector nhỏ (0..31, 4 block) + 8 sector lớn (32..39, 16 block)
+        total == 40 && sector >= 32 -> 16
         else -> 4
     }
 }

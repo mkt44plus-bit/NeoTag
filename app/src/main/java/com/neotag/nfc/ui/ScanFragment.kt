@@ -1,9 +1,13 @@
 package com.neotag.nfc.ui
 
+import android.app.Activity
+import android.content.Intent
 import android.nfc.Tag
+import android.nfc.tech.Ndef
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.OpenableColumns
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -49,6 +53,7 @@ class ScanFragment : Fragment() {
     private lateinit var btnEmu: MaterialButton
     private lateinit var btnWrite: MaterialButton
     private lateinit var btnWipe: MaterialButton
+    private lateinit var btnKeys: MaterialButton
     private lateinit var btnDetail: MaterialButton
     private lateinit var tvLog: TextView
     private lateinit var scrollLog: android.widget.ScrollView
@@ -73,6 +78,7 @@ class ScanFragment : Fragment() {
         btnEmu = view.findViewById(R.id.btnEmu)
         btnWrite = view.findViewById(R.id.btnWrite)
         btnWipe = view.findViewById(R.id.btnWipe)
+        btnKeys = view.findViewById(R.id.btnKeys)
         btnDetail = view.findViewById(R.id.btnDetail)
         tvLog = view.findViewById(R.id.tvLog)
         scrollLog = view.findViewById(R.id.scrollLog)
@@ -80,6 +86,7 @@ class ScanFragment : Fragment() {
         btnDump.setOnClickListener { startDump() }
         btnSave.setOnClickListener { saveCurrent(true) }
         btnDetail.setOnClickListener { toggleDetails() }
+        btnKeys.setOnClickListener { showKeysDialog() }
         btnEmu.setOnClickListener {
             val d = currentDump ?: return@setOnClickListener
             AlertDialog.Builder(requireContext())
@@ -87,11 +94,16 @@ class ScanFragment : Fragment() {
                 .setMessage(
                     "HCE chỉ hoạt động với reader đọc ISO 14443-4 (rất hiếm).\n\n" +
                     "Reader thang máy/xe/cửa đa số chỉ check UID → KHÔNG nhận máy, vì Android không cho phép đổi UID.\n\n" +
-                    "Muốn bản clone dùng thật: bấm SAO CHÉP SANG THẺ KHÁC và ghi sang thẻ ma Gen1A/CUID."
+                    "Muốn bản clone dùng thật: bấm SAO CHÉP SANG THẺ KHÁC và ghi sang thẻ ma Gen2/CUID (hoặc Gen1A nếu máy hỗ trợ)."
                 )
                 .setPositiveButton("VẪN BẬT") { _, _ ->
-                    HceService.setActiveDump(requireContext(), d)
-                    Toast.makeText(requireContext(), "Đang mô phỏng (HCE): ${d.name}", Toast.LENGTH_LONG).show()
+                    val pref = HceService.enable(requireContext(), requireActivity(), d)
+                    Toast.makeText(
+                        requireContext(),
+                        if (pref) "Đang mô phỏng (HCE): ${d.name}" else "Đang bật HCE (chưa đặt được ưu tiên): ${d.name}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    log("→ HCE: ${d.name}")
                 }
                 .setNegativeButton("Hủy", null)
                 .show()
@@ -99,9 +111,11 @@ class ScanFragment : Fragment() {
         btnWrite.setOnClickListener { showWriteDialog() }
         btnWipe.setOnClickListener {
             AlertDialog.Builder(requireContext())
-                .setTitle("⚠ XÓA SẠCH THẺ")
+                .setTitle("⚠ XOÁ SẠCH THẺ")
                 .setMessage(
-                    "Thẻ ĐƯA VÀO TIẾP THEO sẽ bị: data xoá về 0x00 + key trả về mặc định FFFFFFFFFFFF.\n\n" +
+                    "Thẻ ĐƯA VÀO TIẾP THEO sẽ bị:\n" +
+                    "• MIFARE Classic: data về 0x00 + key trả về mặc định FFFFFFFFFFFF (bỏ qua block 0 – UID).\n" +
+                    "• Ultralight/NTAG: data page 4..cuối về 0 (giữ UID + CC + lock).\n\n" +
                     "⚠ CHỈ dùng với thẻ trắng / thẻ ma / thẻ test của bạn.\n" +
                     "⚠ XOÁ THẺ GỐC thang máy = MẤT THẺ VĨNH VIỄN!\n" +
                     "⚠ Sector có key riêng sẽ KHÔNG bị đụng tới."
@@ -127,6 +141,86 @@ class ScanFragment : Fragment() {
     override fun onPause() {
         super.onPause()
         (activity as? MainActivity)?.tagSink = null
+    }
+
+    private fun showKeysDialog() {
+        val ctx = context ?: return
+        val st = KeyDictionary.status(ctx)
+        val customs = KeyDictionary.customFiles(ctx)
+        val sb = StringBuilder()
+        sb.append("Tổng key đang dùng: ").append(st.total).append("\n")
+        sb.append("• Cơ bản (default_key_file): ").append(st.base).append("\n")
+        sb.append("• Extended + Hotel (MCT): ").append(st.extended).append("\n")
+        sb.append("• Key tự nhập: ").append(st.custom).append(" key / ").append(customs.size).append(" file\n")
+        if (customs.isNotEmpty()) {
+            sb.append("\nFile đã nhập:\n")
+            customs.take(8).forEach { sb.append("• ").append(it.name).append('\n') }
+        }
+        sb.append("\nNhập file .txt/.keys (mỗi dòng 1 key 12 hex, có thể kèm ghi chú) — file được lưu trong bộ nhớ app, không cần quyền bộ nhớ.")
+        AlertDialog.Builder(requireContext())
+            .setTitle("KHO KEY")
+            .setMessage(sb.toString())
+            .setPositiveButton("NHẬP FILE KEY") { _, _ -> pickKeyFile() }
+            .setNeutralButton("XOÁ KEY ĐÃ NHẬP") { _, _ ->
+                if (customs.isEmpty()) {
+                    Toast.makeText(ctx, "Chưa có file key tự nhập", Toast.LENGTH_SHORT).show()
+                } else {
+                    AlertDialog.Builder(requireContext())
+                        .setTitle("Xoá ${customs.size} file key đã nhập?")
+                        .setPositiveButton("Xoá") { _, _ ->
+                            customs.forEach { KeyDictionary.deleteCustom(it) }
+                            log("→ Đã xoá key tự nhập")
+                            Toast.makeText(ctx, "Đã xoá key tự nhập", Toast.LENGTH_SHORT).show()
+                        }
+                        .setNegativeButton("Hủy", null).show()
+                }
+            }
+            .setNegativeButton("ĐÓNG", null)
+            .show()
+    }
+
+    private fun pickKeyFile() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(Intent.createChooser(i, "Chọn file key .txt / .keys"), REQ_KEY_FILE)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_KEY_FILE || resultCode != Activity.RESULT_OK) return
+        val uri = data?.data ?: return
+        val ctx = context ?: return
+        val name = runCatching {
+            var n: String? = null
+            ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    val idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (idx >= 0) n = c.getString(idx)
+                }
+            }
+            n
+        }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/') ?: "custom.keys"
+        val text = runCatching {
+            ctx.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+        }.getOrNull()
+        if (text == null) {
+            Toast.makeText(ctx, "Không đọc được file", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val added = KeyDictionary.importKeys(ctx, name, text)
+        if (added > 0) {
+            log("→ Nhập key file $name: +$added key")
+            Toast.makeText(ctx, "Đã nhập $added key từ $name", Toast.LENGTH_LONG).show()
+            // Cập nhật lại thông báo số key nếu đang có dump
+            setState("✓ Đã nhập $added key — tổng kho: ${KeyDictionary.status(ctx).total} key")
+        } else {
+            Toast.makeText(ctx, "File không có key hex 12 ký tự hợp lệ", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun toggleDetails() {
@@ -167,12 +261,15 @@ class ScanFragment : Fragment() {
         tvUid.text = uid.chunked(2).joinToString(" ")
         tvAtqa.text = "ATQA: $atqa"
         tvSak.text = "SAK: " + if (sakInt >= 0) String.format("%02X", sakInt) else "--"
-        tvProfile.text = "📍 DÙNG PHỔ BIẾN: ${profile.typicalUse}\n\n🛠 LÀM ĐƯỢC:\n${profile.actions}\n\n⚠ LƯU Ý:\n${profile.notes}"
+        val ndefPreview = runCatching { TagReader.formatNdef(Ndef.get(tag)?.cachedNdefMessage) }.getOrDefault("")
+        tvProfile.text = "📍 DÙNG PHỔ BIẾN: ${profile.typicalUse}\n\n🛠 LÀM ĐƯỢC:\n${profile.actions}\n\n⚠ LƯU Ý:\n${profile.notes}" +
+                if (ndefPreview.isNotBlank()) "\n\n📡 NDEF:\n$ndefPreview" else ""
 
         btnSave.visibility = View.GONE
         btnEmu.visibility = View.GONE
         btnWrite.visibility = View.GONE
         btnDump.visibility = View.VISIBLE
+        btnDump.text = getString(R.string.btn_read_dump)
 
         if (TagReader.isClassic(tag)) {
             setState("✓ Nhận thẻ — bấm ĐỌC TOÀN BỘ THẺ")
@@ -195,12 +292,13 @@ class ScanFragment : Fragment() {
         setState("⏳ Đang đọc…")
         progress.visibility = View.VISIBLE
         val keys = KeyDictionary.load(ctx)
-        log("Dump với ${keys.size} key mặc định…")
+        log("Dump với ${keys.size} key (cơ bản + extended + hotel + tự nhập)…")
 
         val listener = object : TagReader.Listener {
             override fun onLog(msg: String) {
                 main.post { log(msg) }
             }
+
             override fun onProgress(done: Int, total: Int) {
                 main.post {
                     if (total > 0) {
@@ -221,6 +319,7 @@ class ScanFragment : Fragment() {
                 else -> TagReader.dumpUidOnly(tag)
             }
             main.post {
+                if (!isAdded) return@post
                 btnDump.isEnabled = true
                 progress.visibility = View.GONE
                 if (d == null) {
@@ -232,10 +331,13 @@ class ScanFragment : Fragment() {
                 lastTag = null
                 btnDump.text = getString(R.string.btn_read_dump)
                 if (d.bytes > 16) {
-                    val keyLine = when {
-                        d.keysA.any { it.isNotEmpty() } -> "key mặc định → clone dễ"
-                        d.keysA.isNotEmpty() -> "key riêng → chỉ clone UID"
-                        else -> "không cần key"
+                    var keyLine: String
+                    if (d.isUltralightDump) {
+                        keyLine = "không cần key"
+                    } else {
+                        val total = d.keysA.size
+                        val found = d.keysA.indices.count { d.keysA[it].isNotEmpty() || d.keysB.getOrNull(it)?.isNotEmpty() == true }
+                        keyLine = "key $found/$total sector"
                     }
                     setState("✅ Đọc xong ${d.bytes}B • đã lưu • $keyLine")
                     btnEmu.visibility = View.VISIBLE
@@ -244,15 +346,16 @@ class ScanFragment : Fragment() {
                     setState("✅ Đã lưu UID ${d.bytes}B")
                     btnEmu.visibility = View.VISIBLE
                 }
-                // Kết quả chi tiết chỉ nằm trong phần CHI TIẾT
-                val keyStatus = when {
-                    d.keysA.any { it.isNotEmpty() } ->
-                        "✓ CÓ sector dùng key xuất xưởng → clone data dễ dàng"
-                    d.keysA.isNotEmpty() ->
-                        "⚠ KHÔNG tìm thấy key nào → thẻ dùng key riêng (chỉ clone được UID sang thẻ ma)"
-                    else -> ""
+                var extra = ""
+                if (!d.isUltralightDump && d.keysA.isNotEmpty()) {
+                    val total = d.keysA.size
+                    val found = d.keysA.indices.count { d.keysA[it].isNotEmpty() || d.keysB.getOrNull(it)?.isNotEmpty() == true }
+                    extra = if (found == 0) "\n\nKẾT QUẢ DUMP: ⚠ Không mở được sector nào — thẻ dùng key riêng (có thể clone UID sang thẻ ma nếu reader chỉ check UID)."
+                    else "\n\nKẾT QUẢ DUMP: mở được $found/$total sector bằng kho key."
+                    if (found < total) extra += "\n→ Thêm key riêng ở KHO KEY nếu bạn biết key."
                 }
-                if (keyStatus.isNotEmpty()) tvProfile.append("\n\nKẾT QUẢ DUMP: $keyStatus")
+                if (d.ndef.isNotBlank()) extra += "\n\n📡 NDEF:\n${d.ndef}"
+                if (extra.isNotEmpty()) tvProfile.append(extra)
                 saveCurrent(false)
             }
         }.start()
@@ -306,6 +409,7 @@ class ScanFragment : Fragment() {
             override fun onLog(msg: String) {
                 main.post { log(msg) }
             }
+
             override fun onProgress(done: Int, total: Int) {
                 main.post {
                     if (total > 0) {
@@ -324,10 +428,11 @@ class ScanFragment : Fragment() {
                 )
                 TagReader.isUltralight(target) && src.isUltralightDump ->
                     CardWriter.writeUltralight(target, src, listener)
-                else -> "Thẻ đích không hỗ trợ ghi (loại không khớp)"
+                else -> "Thẻ đích không hỗ trợ ghi (loại không khớp: nguồn ${src.type})"
             }
             CardWriter.WriteQueue.pending = null
             main.post {
+                if (!isAdded) return@post
                 progress.visibility = View.GONE
                 setState("✍️ Ghi xong")
                 AlertDialog.Builder(requireContext())
@@ -348,6 +453,7 @@ class ScanFragment : Fragment() {
             override fun onLog(msg: String) {
                 main.post { log(msg) }
             }
+
             override fun onProgress(done: Int, total: Int) {
                 main.post {
                     if (total > 0) {
@@ -360,13 +466,14 @@ class ScanFragment : Fragment() {
             }
         }
         Thread {
-            val res: String = if (TagReader.isClassic(target)) {
-                CardWriter.wipeClassic(target, keys, listener)
-            } else {
-                "WIPE chỉ hỗ trợ MIFARE Classic"
+            val res: String = when {
+                TagReader.isClassic(target) -> CardWriter.wipeClassic(target, keys, listener)
+                TagReader.isUltralight(target) -> CardWriter.wipeUltralight(target, listener)
+                else -> "WIPE chỉ hỗ trợ MIFARE Classic / Ultralight / NTAG"
             }
             CardWriter.WriteQueue.wipeMode = false
             main.post {
+                if (!isAdded) return@post
                 progress.visibility = View.GONE
                 setState("✅ Xoá xong")
                 AlertDialog.Builder(requireContext())
@@ -382,5 +489,9 @@ class ScanFragment : Fragment() {
         val ts = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
         tvLog.append("[$ts] $msg\n")
         scrollLog.post { scrollLog.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    companion object {
+        private const val REQ_KEY_FILE = 7002
     }
 }

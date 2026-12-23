@@ -47,13 +47,17 @@ class EmulateFragment : Fragment() {
                 return@setOnClickListener
             }
             val d = dumps[pos]
-            HceService.setActiveDump(requireContext(), d)
+            val pref = HceService.enable(requireContext(), requireActivity(), d)
             updateStatus()
-            Toast.makeText(requireContext(), "Đang mô phỏng: ${d.name}", Toast.LENGTH_LONG).show()
+            Toast.makeText(
+                requireContext(),
+                if (pref) "Đang mô phỏng: ${d.name}" else "Đang mô phỏng (chưa đặt được HCE ưu tiên): ${d.name}",
+                Toast.LENGTH_LONG
+            ).show()
         }
 
         btnStop.setOnClickListener {
-            HceService.setActiveDump(requireContext(), null)
+            HceService.disable(requireContext(), activity)
             updateStatus()
         }
 
@@ -78,12 +82,8 @@ class EmulateFragment : Fragment() {
 
     override fun onPause() {
         super.onPause()
-        val ctx = context ?: return
-        val nfc = NfcAdapter.getDefaultAdapter(ctx) ?: return
-        runCatching {
-            CardEmulation.getInstance(nfc)
-                .unsetPreferredService(requireActivity())
-        }
+        // Không unset preferred service ở đây nữa: HCE cần duy trì khi chuyển tab / tắt màn hình.
+        // Ưu tiên chỉ bị bỏ khi người dùng bấm TẮT MÔ PHỎNG.
     }
 
     private fun refresh() {

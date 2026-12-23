@@ -13,14 +13,14 @@
         android:textColor="@color/textDim"
         android:textSize="12sp"
         android:lineSpacingExtra="4dp"
-        android:text="Ghi dữ liệu thẻ đã đọc sang một thẻ MIFARE khác (thẻ trắng). Nếu thẻ đích là THẺ MA Gen1A/CUID thì có thể ghi cả UID để tạo bản clone chạy như thẻ gốc." />
+        android:text="Ghi dữ liệu thẻ đã đọc sang một thẻ MIFARE khác (thẻ trắng). Nếu thẻ đích là THẺ MA Gen2/CUID (hoặc Gen1A nếu chip NFC máy hỗ trợ) thì có thể ghi cả UID để tạo bản clone chạy như thẻ gốc." />
 
     <CheckBox
         android:id="@+id/chkUid"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:text="Ghi cả UID (block 0 — chỉ thẻ ma Gen1A/CUID)"
+        android:text="Ghi cả UID (block 0 — thẻ ma Gen2/CUID/Gen1A)"
         android:textSize="12sp" />
 
     <CheckBox
