@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -37,6 +38,7 @@ class ScanFragment : Fragment() {
     private var lastTag: Tag? = null
     private var currentDump: CardDump? = null
     private var detailsOpen = false
+    private var gen1aDetected = false
 
     private lateinit var radar: RadarView
     private lateinit var tvStatus: TextView
@@ -46,6 +48,7 @@ class ScanFragment : Fragment() {
     private lateinit var tvUid: TextView
     private lateinit var tvAtqa: TextView
     private lateinit var tvSak: TextView
+    private lateinit var tvMagic: TextView
     private lateinit var tvProfile: TextView
     private lateinit var progress: LinearProgressIndicator
     private lateinit var btnDump: MaterialButton
@@ -71,6 +74,7 @@ class ScanFragment : Fragment() {
         tvUid = view.findViewById(R.id.tvUid)
         tvAtqa = view.findViewById(R.id.tvAtqa)
         tvSak = view.findViewById(R.id.tvSak)
+        tvMagic = view.findViewById(R.id.tvMagic)
         tvProfile = view.findViewById(R.id.tvProfile)
         progress = view.findViewById(R.id.progress)
         btnDump = view.findViewById(R.id.btnDump)
@@ -273,11 +277,34 @@ class ScanFragment : Fragment() {
 
         if (TagReader.isClassic(tag)) {
             setState("✓ Nhận thẻ — bấm ĐỌC TOÀN BỘ THẺ")
+            // KIỂM TRA THẺ MA: probe backdoor Gen1A (không cần auth)
+            gen1aDetected = false
+            tvMagic.visibility = View.VISIBLE
+            tvMagic.setTextColor(android.graphics.Color.parseColor("#7C8FA5"))
+            tvMagic.text = "⏳ Đang kiểm tra backdoor Gen1A…"
+            val ctx = context
+            Thread {
+                val gen1a = TagReader.probeGen1a(tag)
+                main.post {
+                    val c = context
+                    if (!isAdded || c == null) return@post
+                    gen1aDetected = gen1a
+                    if (gen1a) {
+                        tvMagic.setTextColor(ContextCompat.getColor(c, R.color.green))
+                        tvMagic.text = "🟢 THẺ MA GEN1A — backdoor OK → ghi UID được (SAO CHÉP + tick Ghi cả UID)"
+                    } else {
+                        tvMagic.setTextColor(ContextCompat.getColor(c, R.color.textDim))
+                        tvMagic.text = "⚪ Không phản hồi backdoor Gen1A — kết luận sau khi dump block 0"
+                    }
+                }
+            }.start()
         } else if (TagReader.isUltralight(tag)) {
             setState("✓ Nhận thẻ Ultralight/NTAG — bấm ĐỌC TOÀN BỘ THẺ")
+            tvMagic.visibility = View.GONE
         } else {
             setState("✓ Nhận thẻ — chỉ đọc được UID")
             btnDump.text = "LƯU UID"
+            tvMagic.visibility = View.GONE
         }
         log("Quét: ${profile.name} | UID: $uid")
     }
@@ -356,6 +383,22 @@ class ScanFragment : Fragment() {
                 }
                 if (d.ndef.isNotBlank()) extra += "\n\n📡 NDEF:\n${d.ndef}"
                 if (extra.isNotEmpty()) tvProfile.append(extra)
+                // Kiểm tra pattern xuất xưởng Gen2/CUID sau khi có block 0
+                if (!d.isUltralightDump && d.blocks.isNotEmpty() && d.blocks[0].length == 32) {
+                    val ctx2 = context
+                    if (ctx2 != null) {
+                        when {
+                            TagReader.isFactoryBlock0(d.blocks[0]) -> {
+                                tvMagic.setTextColor(ContextCompat.getColor(ctx2, R.color.amber))
+                                tvMagic.text = "🟡 Block 0 còn pattern xuất xưởng → THẺ MA Gen2/CUID (mới) — bấm SAO CHÉP + Ghi cả UID để xác nhận"
+                            }
+                            !gen1aDetected -> {
+                                tvMagic.setTextColor(ContextCompat.getColor(ctx2, R.color.red))
+                                tvMagic.text = "🔴 THẺ THƯỜNG — block 0 đã khóa cứng, KHÔNG đổi được UID (cần thẻ ma Gen1A/CUID)"
+                            }
+                        }
+                    }
+                }
                 saveCurrent(false)
             }
         }.start()

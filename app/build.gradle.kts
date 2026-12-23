@@ -11,8 +11,8 @@ android {
         applicationId = "com.neotag.nfc"
         minSdk = 24
         targetSdk = 34
-        versionCode = 22
-        versionName = "2.0.2"
+        versionCode = 23
+        versionName = "2.0.3"
     }
 
     signingConfigs {

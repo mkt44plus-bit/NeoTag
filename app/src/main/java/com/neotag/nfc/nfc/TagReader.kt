@@ -26,6 +26,35 @@ object TagReader {
     fun isClassic(tag: Tag) = tag.techList.contains(MifareClassic::class.java.name)
     fun isUltralight(tag: Tag) = tag.techList.contains(MifareUltralight::class.java.name)
 
+    /**
+     * Probe backdoor Gen1A: gửi 0x40 rồi 0x43 (raw). Card phản hồi 0x0A hai lần
+     * = thẻ ma Gen1A thật (backdoor mở toàn thẻ, ghi được block 0/UID).
+     * Gọi khi thẻ vừa được phát hiện, trước mọi thao tác khác.
+     */
+    fun probeGen1a(tag: Tag): Boolean {
+        if (!isClassic(tag)) return false
+        val nfcA = NfcA.get(tag) ?: return false
+        return try {
+            nfcA.connect()
+            nfcA.timeout = 1500
+            val r1 = runCatching { nfcA.transceive(byteArrayOf(0x40.toByte())) }.getOrNull()
+            val ok1 = r1 != null && r1.isNotEmpty() && r1[0] == 0x0A.toByte()
+            val r2 = if (ok1) runCatching { nfcA.transceive(byteArrayOf(0x43.toByte())) }.getOrNull() else null
+            val ok2 = r2 != null && r2.isNotEmpty() && r2[0] == 0x0A.toByte()
+            runCatching { nfcA.close() }
+            ok1 && ok2
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /**
+     * Heuristic Gen2/CUID mới: block 0 còn pattern xuất xưởng ("bcdefghi" ở byte 8-15).
+     * Chỉ là dấu hiệu — xác nhận cuối cùng bằng ghi thử UID rồi dump lại.
+     */
+    fun isFactoryBlock0(block0Hex: String): Boolean =
+        block0Hex.length == 32 && block0Hex.substring(16).uppercase() == "6263646566676869"
+
     fun guessType(tag: Tag): String {
         if (isClassic(tag)) {
             val mfc = MifareClassic.get(tag) ?: return "MIFARE (?)"
